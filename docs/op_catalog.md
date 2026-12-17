@@ -78,7 +78,7 @@
 | T-05 | 设置路径文字属性 | `text_path_options(comp, layer, reverse=None, perpendicular=None, force_align=None, first_margin=None, last_margin=None)` | `R.OPS["T-05"]` | T-05 路径文字属性。 |
 | T-06 | 添加文字动画制作器 | `text_animator(comp, layer, name=None, properties=None, keys=None, mode=None)` | `R.OPS["T-06"]` | T-06 添加文字动画制作器：properties={'position':[0,30,0],'opacity':0,...}。 |
 | T-07 | 设置范围选择器与高级选项 | `text_selector(comp, layer, animator=None, start=None, end=None, offset=None, units=None, advanced=None, keys=None, mode=None)` | `R.OPS["T-07"]` | T-07 范围选择器与高级选项（start/end/offset、shape、缓和高低、随机排序）。 |
-| T-08 | 应用文字动画预设 | `text_preset(comp, layer, preset='fade_in', duration=None, start=None, params=None, name=None, ease=None)` | `R.OPS["T-08"]` | T-08 应用文字动画预设（内置预设库：fade_in/typewriter/slide_in/scale_in/wave/random_fade/blur_in/...）。 |
+| T-08 | 应用文字动画预设 | `text_preset(comp, layer, preset='fade_in', duration=None, start=None, params=None, name=None, ease=None)` | `R.OPS["T-08"]` | T-08 应用文字动画预设（内置预设库：fade_in/typewriter/slide_in/scale_in/wave/random_fade/blur_in/...；动画器缺省语义化中文名，可用 name 覆盖）。 |
 
 ## 2.7 表达式（7 项）
 
@@ -96,10 +96,10 @@
 
 | 编号 | 操作 | Python 入口 | 运行时 | 说明 |
 | --- | --- | --- | --- | --- |
-| R-01 | Keylight 抠像取色 | `keylight_setup(comp, layer, screen_color, view=None, unpremultiply=None)` | `R.OPS["R-01"]` | R-01 Keylight 抠像取色（添加 Keylight 并设 Screen Colour）。 |
-| R-02 | Keylight 参数修边 | `keylight_refine(comp, layer, **params)` | `R.OPS["R-02"]` | R-02 Keylight 参数修边：screen_gain/screen_balance/clip_black/clip_white/shrink_grow/softness/pre_blur/... |
-| R-03 | Keylight 溢色/颜色校正 | `keylight_despill(comp, layer, **params)` | `R.OPS["R-03"]` | R-03 Keylight 溢色/颜色校正：despill_bias/alpha_bias/colour_correction/edge_correction/... |
-| R-04 | 内外遮罩辅助抠像 | `keylight_masks(comp, layer, inside_mask=None, outside_mask=None, inside_softness=None, outside_softness=None)` | `R.OPS["R-04"]` | R-04 Keylight 内外遮罩辅助抠像。 |
+| R-01 | Keylight 抠像取色 | `keylight_setup(comp, layer, screen_color, view=None, unpremultiply=None, tolerance=None, thin_edge=None, feather=None, keylight=None, fallback=None)` | `R.OPS["R-01"]` | R-01 抠像取色：默认直接添加内置「颜色键」(ADBE Color Key) 完成抠像（-noui 下 Keylight 1.2 渲染不生效）；传 `keylight=True` 或 `fallback=False` 时写入 Keylight 参数。 |
+| R-02 | Keylight 参数修边 | `keylight_refine(comp, layer, **params)` | `R.OPS["R-02"]` | R-02 抠像修边：screen_gain/screen_balance/clip_black/clip_white/shrink_grow/softness/pre_blur/...，并同步到颜色键（容差/薄化边缘/羽化边缘）。 |
+| R-03 | Keylight 溢色/颜色校正 | `keylight_despill(comp, layer, **params)` | `R.OPS["R-03"]` | R-03 溢色/颜色校正：despill_bias/alpha_bias/colour_correction/edge_correction/...（图层已有 Keylight 时写入参数）。 |
+| R-04 | 内外遮罩辅助抠像 | `keylight_masks(comp, layer, inside_mask=None, outside_mask=None, inside_softness=None, outside_softness=None)` | `R.OPS["R-04"]` | R-04 Keylight 内外遮罩辅助抠像（需已有 Keylight；颜色键模式下改用图层蒙版）。 |
 | R-05 | 运动跟踪（点跟踪） | `track_point(frames, x, y, **kw)` | Python(aetrack) | R-05 点跟踪（Python 侧计算，不启动 AE）：返回 [{time,x,y,score,ok}]。 |
 | R-06 | 应用跟踪数据 | `apply_tracking(comp, layer, data, dims=('position',), mode='linear')` | `R.OPS["R-06"]` | R-06 把跟踪数据（[{time,x,y,rotation?,scale?}]）写成目标图层关键帧。 |
 | R-07 | 稳定跟踪/变形稳定器 | `apply_stabilization(comp, layer, data, apply_to='position', rotation=True, scale=True, mode='linear')` | `R.OPS["R-07"]` | R-07 把稳定修正量写成图层变换关键帧。 |

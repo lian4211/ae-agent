@@ -582,7 +582,8 @@ class AE:
 
     def text_preset(self, comp, layer, preset="fade_in", duration=None, start=None,
                     params=None, name=None, ease=None):
-        """T-08 应用文字动画预设（内置预设库：fade_in/typewriter/slide_in/scale_in/wave/random_fade/blur_in/...）。"""
+        """T-08 应用文字动画预设（内置预设库：fade_in/typewriter/slide_in/scale_in/wave/random_fade/blur_in/...）。
+        name 为动画器名，缺省用语义化中文名（淡入/打字机/向上淡入...）。"""
         return self._do("T-08", comp=comp, layer=layer, preset=preset, duration=duration,
                         start=start, params=params, name=name, ease=ease)
 
@@ -637,22 +638,26 @@ class AE:
                         multiplier=multiplier, offset=offset)
 
     # ------------------------------------------------------------------ 2.8 抠像（AE 侧）
-    def keylight_setup(self, comp, layer, screen_color, view=None, unpremultiply=None):
-        """R-01 Keylight 抠像取色（添加 Keylight 并设 Screen Colour）。"""
+    def keylight_setup(self, comp, layer, screen_color, view=None, unpremultiply=None,
+                       tolerance=None, thin_edge=None, feather=None, keylight=None, fallback=None):
+        """R-01 抠像取色：默认直接添加内置「颜色键」(ADBE Color Key) 完成实际抠像（本机 -noui 下 Keylight 1.2 渲染不生效）；
+        传 keylight=True 或 fallback=False 时写入 Keylight 1.2 参数（keylight=True 且 fallback 不为 False 时同时挂颜色键）。"""
         return self._do("R-01", comp=comp, layer=layer, screen_color=screen_color,
-                        view=view, unpremultiply=unpremultiply)
+                        view=view, unpremultiply=unpremultiply, tolerance=tolerance,
+                        thin_edge=thin_edge, feather=feather, keylight=keylight, fallback=fallback)
 
     def keylight_refine(self, comp, layer, **params):
-        """R-02 Keylight 参数修边：screen_gain/screen_balance/clip_black/clip_white/shrink_grow/softness/pre_blur/..."""
+        """R-02 抠像修边：Keylight 参数（screen_gain/screen_balance/clip_black/clip_white/shrink_grow/softness/pre_blur/...），
+        并同步到颜色键（clip_black/white → 容差，shrink_grow → 薄化边缘，softness → 羽化边缘）。"""
         return self._do("R-02", comp=comp, layer=layer, **params)
 
     def keylight_despill(self, comp, layer, **params):
-        """R-03 Keylight 溢色/颜色校正：despill_bias/alpha_bias/colour_correction/edge_correction/..."""
+        """R-03 抠像溢色/颜色校正：despill_bias/alpha_bias/colour_correction/edge_correction/...（需已存在 Keylight 才写入参数）。"""
         return self._do("R-03", comp=comp, layer=layer, **params)
 
     def keylight_masks(self, comp, layer, inside_mask=None, outside_mask=None,
                        inside_softness=None, outside_softness=None):
-        """R-04 Keylight 内外遮罩辅助抠像。"""
+        """R-04 内外遮罩辅助抠像（需已存在 Keylight；颜色键模式下请改用图层蒙版）。"""
         return self._do("R-04", comp=comp, layer=layer, inside_mask=inside_mask,
                         outside_mask=outside_mask, inside_softness=inside_softness,
                         outside_softness=outside_softness)

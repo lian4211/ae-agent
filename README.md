@@ -43,10 +43,10 @@ aebridge.py ── 写 task.jsx（ae_runtime.jsx + AE.main(task)）──▶ Aft
 | `smoke_ae.py` | 77 项操作全量冒烟（9 组，`python smoke_ae.py`），输出 `out/smoke/smoke_report.json` |
 | `ae_mcp.py` | MCP 服务（stdio）：`ae_ops / ae_run_ops / ae_info / ae_render / ae_verify / ae_track / ae_text_outlines / ae_auto_trace / ae_flow / ae_smoke` |
 | `docs/op_catalog.md` | 操作目录 77 项 ↔ Python API 对照表（编号 / 操作 / 方法签名 / 运行时 / 说明） |
-| `docs/ae_notes.md` | 实验台账：批处理模型、崩溃边界、模板表、Keylight 不生效与颜色键回退、参数速查、跟踪/轮廓实测误差、踩坑清单 |
+| `docs/ae_notes.md` | 实验台账：批处理模型、崩溃边界、模板表、Keylight 不生效与默认颜色键抠像、参数速查、跟踪/轮廓实测误差、踩坑清单 |
 | `docs/github_compare.md` | 与 GitHub 现有 AE 自动化项目（after-effects-mcp 系 / nexrender / aerender 等）的能力与原理对比、可借鉴点 |
-| `docs/artifact_audit.md` | 产物成分与自动化痕迹审计：重新打开 7 个 `.aep` 核对可编辑成分，列出 `内置抠像回退`、`AuxEmitter`、`预设 fade_up` 等痕迹与消除建议 |
-| `tests/` | 纯 Python 单测 60 项（操作目录完整性、API 离线行为、aecheck、aetrack、aemask、MCP），约 7 秒，不启动 AE |
+| `docs/artifact_audit.md` | 产物成分与自动化痕迹审计：重新打开 7 个 `.aep` 核对可编辑成分；§7 记录痕迹清理结果（默认颜色键/语义化命名/去表达式包装） |
+| `tests/` | 纯 Python 单测 63 项（操作目录完整性、API 离线行为、aecheck、aetrack、aemask、MCP、防痕迹回归），约 5 秒，不启动 AE |
 | `scripts/check_md5.py` + `docs/baseline.md5` | 基线源码 MD5 清单与核对脚本 |
 
 ## 快速开始
@@ -61,13 +61,13 @@ set AE_EXE=D:\AE\Adobe After Effects 2022\Support Files\AfterFX.exe
 # 2. 生成测试素材（已随仓库提供，可复现）
 python assets_ae.py
 
-# 3. 77 项全量冒烟（真实 AE，约 150 秒）
+# 3. 77 项全量冒烟（真实 AE，约 90 秒）
 python smoke_ae.py
 
 # 4. 六条典型流程 A~F 端到端验收（真实 AE，约 4~5 分钟）
 python flows_ae.py            # 或 python flows_ae.py a e
 
-# 5. 单元测试（纯 Python，不启动 AE，约 7 秒）
+# 5. 单元测试（纯 Python，不启动 AE，约 5 秒）
 python -m pytest tests -q
 ```
 
@@ -149,9 +149,9 @@ python ae_mcp.py        # stdio 传输，可在 MCP 客户端中注册
 
 ### 实跑结果（本机 AE 2022 22.0x111）
 
-- **全量冒烟** `python smoke_ae.py`：`{"ok": true, "covered": 77, "total": 77, "missing": [], "failed": [], "elapsed": 148.6}`
+- **全量冒烟** `python smoke_ae.py`：`{"ok": true, "covered": 77, "total": 77, "missing": [], "failed": [], "elapsed": 89.2}`
 - **六条典型流程** `python flows_ae.py`：A / B / C / D / E / F 全部 `ok=true`（各流程断言见 `out/flows/summary.json` 与 `out/flows/flow_x/report.json`）
-- **单元测试** `python -m pytest tests -q`：`60 passed`
+- **单元测试** `python -m pytest tests -q`：`63 passed`
 
 | 流程 | 覆盖操作 | 核心断言 |
 |---|---|---|
@@ -166,7 +166,8 @@ python ae_mcp.py        # stdio 传输，可在 MCP 客户端中注册
 
 - **批处理而非常驻**：`-noui -r` 执行完自动退出（6~17s/次），退出码不可作失败判据，以 `result.json` 为准；任务对象内嵌为 ASCII 转义。
 - **崩溃边界**：`app.newProject()`、`text.applyPreset()` 在 `-noui` 下使 AE 崩溃；`om.setSettings({"Format"})` 只读；`Shape.inTangents` getter 返回新数组导致路径顶点数不一致时 AE 挂起；`layer.moveTo(数字)` 报 `INDEXED_GROUP`。均已绕开并记入台账。
-- **Keylight 1.2 在本机 `-noui` 下参数可写但渲染不生效**（实测输出与输入像素一致）→ R-01/R-02 默认追加内置「颜色键」完成实际抠像，并在结果中返回 `fallback` 信息；流程 E 增加"绿幕区域显示背景"硬断言。
+- **Keylight 1.2 在本机 `-noui` 下参数可写但渲染不生效**（实测输出与输入像素一致）→ R-01 默认直接用内置「颜色键」（效果名即 AE 中文默认名 `颜色键`）完成抠像，产物里只有一个正常命名的抠像效果；显式 `keylight=True` 才写入 Keylight 参数；流程 E 增加"绿幕区域显示背景"硬断言。
+- **产物不留自动化痕迹**：默认命名全部语义化（颜色键 / 文字轮廓 / 追踪轮廓 / 空对象素材随图层名 / T-08 动画器默认中文名），表达式省略 `* 1 + 0` 恒等包装；流程 A~F 使用作品语义命名（如 `城市掠影`、`辅助粒子层`、`粒子贴图`、`副标题入场`），`tests/test_catalog.py` 有防回归断言。
 - **无 H.264 模板** → `.mp4` = AE 渲染 ProRes 母版 + ffmpeg 转 H.264/AAC；**ffmpeg 在 Windows 把输出路径 `\` 当转义符** → 统一正斜杠。
 - **未安装插件**（Deep Glow / VC Color Vibrance / Trapcode Particular）→ V-05/V-06/V-08 用内置等价实现并在返回值中注明 `engine` / `note`；检测到插件时优先用插件。
 - **AE 原生跟踪面板不可无界面化** → R-05/R-07/R-08/R-09/R-10 的数据由 `aetrack.py` 计算后经 R-06~R-10 写入 AE 关键帧/蒙版/摄像机；M-07/M-08 由 `aemask.py` 计算轮廓后经 `R.applyContours` 写成蒙版。

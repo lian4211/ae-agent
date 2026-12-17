@@ -149,7 +149,7 @@ def main(do_render=True):
                                                "name": "Hole", "mode": "subtract"}])),
         ("M-01", lambda: a.mask_create("Smoke", "clip", shape="ellipse", name="ClipMask", center=[160, 90], size=[180, 120])),
         ("M-06", lambda: a.track_matte("Smoke", "clip", matte="TxtCopy", type="alpha")),
-        ("M-07", lambda: a._do("M-07", comp="Smoke", contours=text_contours, name="字形轮廓层", color="#FFFFFF")),
+        ("M-07", lambda: a._do("M-07", comp="Smoke", contours=text_contours, name="文字轮廓层", color="#FFFFFF")),
         ("M-08", lambda: a._do("M-08", comp="Smoke", layer="Shape", contours=trace_contours, replace_existing=True)),
         ("M-09", lambda: a.mask_to_property("Smoke", "Txt", "Box", target_prop="position", target_layer="Ctrl", mode="centroid")),
     ]
@@ -214,7 +214,7 @@ def main(do_render=True):
                                                        "birth_color": [1, 0.8, 0.2, 1], "death_color": [0.2, 0.4, 1, 1]})),
         ("V-04", lambda: a.particle_texture("Smoke", "Solid", texture_layer="Shape", time_mode="birth", scatter=20)),
         ("V-05", lambda: a.particle_physics("Smoke", "Solid", params={"gravity": 0.2, "resistance": 0.3},
-                                            aux={"name": "AuxSmoke", "birth_rate": 0.4, "longevity": 0.8})),
+                                            aux={"name": "辅助粒子层", "birth_rate": 0.4, "longevity": 0.8})),
         ("V-06", lambda: a.deep_glow("Smoke", "Txt", radius=25, exposure=0.8, threshold=0.5)),
         ("V-07", lambda: a.cc_toner("Smoke", "bg", highlights="#FFE0A0", midtones="#80A0FF", shadows="#202040", blend=80)),
         ("V-08", lambda: a.color_vibrance("Smoke", "TxtCopy", vibrance=30, saturation=15, brightness=5, contrast=10)),

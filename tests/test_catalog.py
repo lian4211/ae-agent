@@ -95,3 +95,21 @@ def test_jsx_ops_dispatch_has_all():
     used = set(re.findall(r'_do\(\s*"([A-Z]-\d\d)"', src))
     assert used <= set(ae.OP_CATALOG)
     assert set(ae.OP_CATALOG) - used <= {"M-07", "M-08", "R-05"}
+
+
+def test_runtime_has_no_automation_trace_defaults():
+    """运行时默认命名/表达式不得暴露自动化痕迹（内置抠像回退、预设 xxx、*1+0 等）。"""
+    src = open(os.path.join(ROOT, "ae_runtime.jsx"), encoding="utf-8").read()
+    for bad in ("内置抠像回退", "KEY_FALLBACK_NAME", '"预设 " +', '"字形"', '"自动追踪"',
+                '"index * " + mul + " + " + off', '" * " + mul + " + " + off'):
+        assert bad not in src, bad
+    assert 'var KEY_NAME = "颜色键"' in src
+    assert "PRESET_ANIM_NAMES" in src
+
+
+def test_flow_scripts_use_semantic_names():
+    """交付流程脚本（flow A~F）使用作品语义命名，而不是测试代号。"""
+    src = open(os.path.join(ROOT, "flows_ae.py"), encoding="utf-8").read()
+    for bad in ("FlowA", "FlowB", "FlowC", "FlowD", "AuxEmitter", "AE-Agent 基础成片",
+                '"tex"', '"Emit"', '"Particles"', '"Marker"', '"Badge"', '"Iris"'):
+        assert bad not in src, bad

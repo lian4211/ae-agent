@@ -1128,7 +1128,11 @@ var AE = (function () {
       if (p.name) layer.name = String(p.name);
     } else if (type === "null") {
       layer = comp.layers.addNull(dur);
-      if (p.name) layer.name = String(p.name);
+      if (p.name) {
+        layer.name = String(p.name);
+        // 同步重命名空对象底层的 100x100 纯色素材，避免项目面板残留默认名「空 N」
+        try { if (layer.source) layer.source.name = String(p.name); } catch (eNull) { }
+      }
     } else if (type === "camera") {
       var center = p.position || [comp.width / 2, comp.height / 2];
       layer = comp.layers.addCamera(p.name || "摄像机", [Number(center[0]), Number(center[1])]);
@@ -1814,7 +1818,7 @@ var AE = (function () {
       var parade = layer.property("ADBE Mask Parade");
       while (parade.numProperties > 0) parade.property(parade.numProperties).remove();
     }
-    var made = R.applyContours(layer, p.contours, { prefix: p.prefix || "字形", feather: p.feather });
+    var made = R.applyContours(layer, p.contours, { prefix: p.prefix || "文字轮廓", feather: p.feather });
     var out = { layer: layer.name, created_layer: created, masks: made, num_masks: layer.property("ADBE Mask Parade").numProperties };
     if (p.source_layer) {
       try { var sl = R.layer(comp, p.source_layer); sl.enabled = false; out.source_layer_disabled = sl.name; } catch (e) { }
@@ -1830,7 +1834,7 @@ var AE = (function () {
       var parade = layer.property("ADBE Mask Parade");
       while (parade.numProperties > 0) parade.property(parade.numProperties).remove();
     }
-    var made = R.applyContours(layer, p.contours, { prefix: p.prefix || "自动追踪", feather: p.feather });
+    var made = R.applyContours(layer, p.contours, { prefix: p.prefix || "追踪轮廓", feather: p.feather });
     return { layer: layer.name, masks: made, num_masks: layer.property("ADBE Mask Parade").numProperties };
   };
 
@@ -2170,6 +2174,13 @@ var AE = (function () {
     drop_in: { position: [0, -80, 0], rotation: 30, opacity: 0, anim: "start", from: 0, to: 100, ease: "easy_ease" }
   };
 
+  /* 预设动画器的默认名称：语义化中文（不暴露「预设 xxx」这类生成痕迹），可用 name 参数覆盖 */
+  var PRESET_ANIM_NAMES = {
+    fade_in: "淡入", fade_out: "淡出", typewriter: "打字机", slide_in: "滑入", fade_up: "向上淡入",
+    scale_in: "缩放进入", pop_in: "弹出", wave: "波浪", random_fade: "随机淡入",
+    blur_in: "模糊进入", tracking_in: "字距收拢", drop_in: "落入"
+  };
+
   R.OPS["T-08"] = function (p) {
     var comp = R.comp(p.comp);
     var layer = R.layer(comp, p.layer);
@@ -2181,7 +2192,7 @@ var AE = (function () {
     for (var ok in overrides) if (overrides.hasOwnProperty(ok)) pr[ok] = overrides[ok];
     var start = p.start === undefined ? layer.inPoint : Number(p.start);
     var dur = p.duration === undefined ? Math.max(0.3, Math.min(1.5, (layer.outPoint - layer.inPoint) * 0.6)) : Number(p.duration);
-    var anim = R.addTextAnimator(layer, p.name || ("预设 " + name));
+    var anim = R.addTextAnimator(layer, p.name || PRESET_ANIM_NAMES[name] || name);
     var ap = anim.property("ADBE Text Animator Properties");
     var used = {};
     var keysMap = ["opacity", "position", "scale", "rotation", "blur", "tracking", "fill_color"];
@@ -2292,8 +2303,10 @@ var AE = (function () {
     var srcLayer = R.layer(srcComp, p.source_layer);
     var ref = exprRef(srcComp, srcLayer, p.source_prop || "position");
     var code = ref;
-    if (p.offset !== undefined) code += " + " + p.offset;
-    if (p.multiplier !== undefined) code = "(" + code + ") * " + p.multiplier;
+    var pwMul = p.multiplier === undefined ? 1 : Number(p.multiplier);
+    var pwOff = p.offset === undefined ? 0 : Number(p.offset);
+    if (pwMul !== 1) code = "(" + code + ") * " + pwMul;
+    if (pwOff !== 0) code += (pwOff < 0 ? " - " + Math.abs(pwOff) : " + " + pwOff);
     var out = exprSet(comp, layer, p.prop, code, true);
     out.ref = ref;
     out.source = srcLayer.name + ":" + (p.source_prop || "position");
@@ -2336,6 +2349,34 @@ var AE = (function () {
     return exprSet(comp, layer, p.prop, code, true);
   };
 
+  /* 表达式拼装辅助：省略 ×1 / +0 这类恒等包装，避免生成器式模板痕迹 */
+  function exprNum(n) { return String(Number(n)); }
+  function exprWave(base, amp, wave) {
+    var b = Number(base), a = Number(amp);
+    var term = (a === 0) ? "" : (a === 1 ? wave : (a === -1 ? "-" + wave : exprNum(a) + " * " + wave));
+    if (b === 0) return term || "0";
+    if (!term) return exprNum(b);
+    return exprNum(b) + " + " + term;
+  }
+  function exprLinearTerm(base, rate, offset) {
+    var parts = [];
+    var b = (base === undefined || base === null) ? null : Number(base);
+    if (b !== null && b !== 0) parts.push(exprNum(b));
+    var r = Number(rate), off = Number(offset);
+    if (r !== 0) parts.push(r === 1 ? "time" : (r === -1 ? "-time" : "time * " + exprNum(r)));
+    if (off !== 0) parts.push(exprNum(off));
+    if (!parts.length) return "0";
+    return parts.join(" + ").replace(/\+ -/g, "- ");
+  }
+  function exprScaleOffset(code, mul, off) {
+    var m = (mul === undefined || mul === null) ? 1 : Number(mul);
+    var o = (off === undefined || off === null) ? 0 : Number(off);
+    var out = code;
+    if (m !== 1) out = "(" + out + ") * " + exprNum(m);
+    if (o !== 0) out += (o < 0 ? " - " + Math.abs(o) : " + " + o);
+    return out;
+  }
+
   R.OPS["E-05"] = function (p) {
     var comp = R.comp(p.comp);
     var layer = R.layer(comp, p.layer);
@@ -2347,24 +2388,23 @@ var AE = (function () {
       var amp = p.amp === undefined ? 1 : p.amp;
       var fn = (mode === "sine") ? "Math.sin" : "Math.cos";
       var phase = p.phase === undefined ? 0 : Number(p.phase);
-      var tExpr = fn + "(time * " + rate + " * Math.PI * 2 + " + phase + ")";
+      var tInner = (rate === 1 ? "time" : "time * " + exprNum(rate)) + " * Math.PI * 2";
+      if (phase !== 0) tInner += (phase < 0 ? " - " + Math.abs(phase) : " + " + phase);
+      var wave = fn + "(" + tInner + ")";
       if (p.base instanceof Array) {
         var arr = [];
-        for (var i = 0; i < p.base.length; i++) arr.push("(" + p.base[i] + ") + " + ((amp instanceof Array) ? amp[i] : amp) + " * " + tExpr);
+        for (var i = 0; i < p.base.length; i++) arr.push(exprWave(p.base[i], (amp instanceof Array) ? amp[i] : amp, wave));
         code = "[" + arr.join(", ") + "]";
       } else {
-        var b = p.base === undefined ? 0 : Number(p.base);
-        code = b + " + " + amp + " * " + tExpr;
+        code = exprWave(p.base === undefined ? 0 : p.base, amp, wave);
       }
     } else if (mode === "linear") {
       if (p.base instanceof Array) {
         var a2 = [];
-        for (var j = 0; j < p.base.length; j++) a2.push("(" + p.base[j] + ") + time * " + rate + " + " + offset);
+        for (var j = 0; j < p.base.length; j++) a2.push(exprLinearTerm(p.base[j], rate, offset));
         code = "[" + a2.join(", ") + "]";
-      } else if (p.base !== undefined) {
-        code = "(" + Number(p.base) + ") + time * " + rate + " + " + offset;
       } else {
-        code = "time * " + rate + " + " + offset;
+        code = exprLinearTerm(p.base, rate, offset);
       }
     } else if (mode === "loop") {
       code = 'loopOut("cycle")';
@@ -2381,7 +2421,10 @@ var AE = (function () {
     else {
       var mul = p.multiplier === undefined ? 1 : Number(p.multiplier);
       var off = p.offset === undefined ? 0 : Number(p.offset);
-      code = "index * " + mul + " + " + off;
+      if (mul === 1 && off === 0) code = "index";
+      else if (mul === 1) code = "index" + (off < 0 ? " - " + Math.abs(off) : " + " + off);
+      else if (off === 0) code = (mul === -1 ? "-index" : "index * " + exprNum(mul));
+      else code = "index * " + exprNum(mul) + (off < 0 ? " - " + Math.abs(off) : " + " + off);
     }
     var refs = p.layers || (p.layer !== undefined ? [p.layer] : []);
     if (!refs.length) throw new Error("E-06 需要 layer 或 layers");
@@ -2428,11 +2471,7 @@ var AE = (function () {
       var param2 = paramName === undefined ? eff2.property(1) : R.findInGroup(eff2, String(paramName));
       if (!param2) throw new Error("控制器上找不到参数: " + paramName);
       var code = 'comp(' + q(ctrlComp.name) + ').layer(' + q(ctrlLayer.name) + ').effect(' + q(eff2.name) + ')(' + q(param2.name) + ')';
-      if (p.multiplier !== undefined || p.offset !== undefined) {
-        var mul = p.multiplier === undefined ? 1 : Number(p.multiplier);
-        var off = p.offset === undefined ? 0 : Number(p.offset);
-        code = "(" + code + ") * " + mul + " + " + off;
-      }
+      code = exprScaleOffset(code, p.multiplier, p.offset);
       var target = R.layer(comp, p.target_layer !== undefined ? p.target_layer : layer);
       var out = exprSet(comp, target, p.target_prop || p.prop, code, true);
       out.controller = ctrlLayer.name + "/" + eff2.name + "/" + param2.name;
@@ -2475,13 +2514,18 @@ var AE = (function () {
   R.fxInfo = fxInfo;
 
   /* 找到 Keylight（不同版本 matchName 可能为 Keylight 906 等） */
-  function getOrAddKeylight(layer) {
+  function findKeylight(layer) {
     var fx = layer.property("ADBE Effect Parade");
     for (var i = 1; i <= fx.numProperties; i++) {
       var e = fx.property(i);
       if (String(e.matchName).indexOf("Keylight") === 0) return e;
     }
-    return fx.addProperty("Keylight 906");
+    return null;
+  }
+  function getOrAddKeylight(layer) {
+    var e = findKeylight(layer);
+    if (e) return e;
+    return layer.property("ADBE Effect Parade").addProperty("Keylight 906");
   }
   function klSet(eff, p) {
     var applied = {};
@@ -2515,9 +2559,10 @@ var AE = (function () {
   }
 
   /* Keylight 1.2 在本机 AE 22.0 -noui 批处理下参数可写、读回正确，但渲染输出与输入一致（不产生抠像像素变化，
-     见 docs/ae_notes.md 实验台账）。为保证「效果正确性」，默认再挂一个内置「颜色键」(ADBE Color Key) 回退执行实际抠像，
-     参数与 Keylight 同步（主色/容差/薄化边缘/羽化边缘）。可用 fallback:false 关闭。 */
-  var KEY_FALLBACK_NAME = "内置抠像回退";
+     见 docs/ae_notes.md 实验台账）。因此 R-01 默认直接挂内置「颜色键」(ADBE Color Key) 完成实际抠像，
+     效果名使用 AE 中文界面默认名「颜色键」，产物中不会出现「回退」之类的脚本命名；
+     显式传 keylight:true（或 fallback:false）时才写入 Keylight 1.2 参数。 */
+  var KEY_NAME = "颜色键";
   function getFallbackKey(layer, create) {
     var fx = layer.property("ADBE Effect Parade");
     for (var i = 1; i <= fx.numProperties; i++) {
@@ -2525,7 +2570,7 @@ var AE = (function () {
     }
     if (!create) return null;
     var e = fx.addProperty("ADBE Color Key");
-    e.name = KEY_FALLBACK_NAME;
+    e.name = KEY_NAME;
     return e;
   }
   function setFallbackKey(layer, sub) {
@@ -2552,12 +2597,31 @@ var AE = (function () {
       feather: R.propValue(e.property("ADBE Color Key-0004"))
     };
   }
+  function colorKeyInfo(layer) {
+    var e = getFallbackKey(layer, false);
+    if (!e) return null;
+    return fxInfo(e);
+  }
 
   R.OPS["R-01"] = function (p) {
     var comp = R.comp(p.comp);
     var layer = R.layer(comp, p.layer);
-    var eff = getOrAddKeylight(layer);
     if (p.screen_color === undefined) throw new Error("keylight_setup 需要 screen_color");
+    var wantKeylight = (p.keylight === true) || (p.fallback === false);
+    if (!wantKeylight) {
+      var keyApplied = setFallbackKey(layer, {
+        key_color: R.color(p.screen_color),
+        tolerance: p.tolerance === undefined ? 40 : Number(p.tolerance),
+        thin_edge: p.thin_edge === undefined ? 2 : Number(p.thin_edge),
+        feather: p.feather === undefined ? 6 : Number(p.feather)
+      });
+      var keyInfo = colorKeyInfo(layer) || { name: KEY_NAME, match_name: "ADBE Color Key" };
+      keyInfo.applied = keyApplied.applied;
+      keyInfo.engine = "ADBE Color Key（颜色键）";
+      keyInfo.note = "本机 AE 22.0 -noui 下 Keylight 1.2 参数可写但渲染不改变像素，默认直接用「颜色键」完成抠像；需要写入 Keylight 参数时传 keylight=True";
+      return keyInfo;
+    }
+    var eff = getOrAddKeylight(layer);
     var init = { screen_color: p.screen_color, unpremultiply: p.unpremultiply };
     if (p.view !== undefined && Number(p.view) >= 1) init.view = Number(p.view);
     var applied = klSet(eff, init);
@@ -2571,7 +2635,7 @@ var AE = (function () {
         thin_edge: p.thin_edge === undefined ? 2 : Number(p.thin_edge),
         feather: p.feather === undefined ? 6 : Number(p.feather)
       });
-      info.engine = "Keylight (1.2) + 内置颜色键回退（AE 22.0 -noui 下 Keylight 不改变像素，回退执行实际抠像）";
+      info.engine = "Keylight (1.2) + 颜色键（AE 22.0 -noui 下 Keylight 不改变像素，颜色键执行实际抠像）";
     }
     return info;
   };
@@ -2579,15 +2643,22 @@ var AE = (function () {
   R.OPS["R-02"] = function (p) {
     var comp = R.comp(p.comp);
     var layer = R.layer(comp, p.layer);
-    var eff = getOrAddKeylight(layer);
     var keys = ["screen_gain", "screen_balance", "pre_blur", "clip_black", "clip_white", "clip_rollback", "shrink_grow", "softness", "despot_black", "despot_white"];
-    var sub = {};
-    for (var i = 0; i < keys.length; i++) if (p[keys[i]] !== undefined) sub[keys[i]] = p[keys[i]];
-    var applied = klSet(eff, sub);
-    var info = fxInfo(eff);
-    info.applied = applied;
-    // 同步回退颜色键的容差/边缘参数（若已启用回退）
     var fb = getFallbackKey(layer, false);
+    var eff = findKeylight(layer);
+    if (!eff && !fb) eff = getOrAddKeylight(layer);
+    var info, applied = {};
+    if (eff) {
+      var sub = {};
+      for (var i = 0; i < keys.length; i++) if (p[keys[i]] !== undefined) sub[keys[i]] = p[keys[i]];
+      applied = klSet(eff, sub);
+      info = fxInfo(eff);
+      info.applied = applied;
+      info.engine = "Keylight (1.2) 内置插件";
+    } else {
+      info = { name: KEY_NAME, match_name: "ADBE Color Key", applied: {}, engine: "ADBE Color Key（颜色键）" };
+    }
+    // 颜色键存在时同步其容差/边缘参数（clip_black/clip_white → 容差，shrink_grow → 薄化边缘，softness → 羽化边缘）
     if (fb) {
       var fsub = {};
       if (p.tolerance !== undefined) fsub.tolerance = Number(p.tolerance);
@@ -2608,40 +2679,53 @@ var AE = (function () {
   R.OPS["R-03"] = function (p) {
     var comp = R.comp(p.comp);
     var layer = R.layer(comp, p.layer);
-    var eff = getOrAddKeylight(layer);
-    var sub = {};
-    var keys = ["despill_bias", "alpha_bias", "lock_biases", "replace_method", "replace_colour", "suppress", "suppression_balance", "suppression_amount"];
-    var i;
-    for (i = 0; i < keys.length; i++) if (p[keys[i]] !== undefined) sub[keys[i]] = p[keys[i]];
-    if (p.colour_correction) {
-      var cc = p.colour_correction;
-      sub.enable_colour_correction = cc.enable === undefined ? true : cc.enable;
-      if (cc.saturation !== undefined) sub.saturation = cc.saturation;
-      if (cc.contrast !== undefined) sub.contrast = cc.contrast;
-      if (cc.brightness !== undefined) sub.brightness = cc.brightness;
+    var eff = findKeylight(layer);
+    var info;
+    if (eff) {
+      var sub = {};
+      var keys = ["despill_bias", "alpha_bias", "lock_biases", "replace_method", "replace_colour", "suppress", "suppression_balance", "suppression_amount"];
+      var i;
+      for (i = 0; i < keys.length; i++) if (p[keys[i]] !== undefined) sub[keys[i]] = p[keys[i]];
+      if (p.colour_correction) {
+        var cc = p.colour_correction;
+        sub.enable_colour_correction = cc.enable === undefined ? true : cc.enable;
+        if (cc.saturation !== undefined) sub.saturation = cc.saturation;
+        if (cc.contrast !== undefined) sub.contrast = cc.contrast;
+        if (cc.brightness !== undefined) sub.brightness = cc.brightness;
+      }
+      if (p.edge_correction) {
+        var ec = p.edge_correction;
+        sub.enable_edge_correction = ec.enable === undefined ? true : ec.enable;
+        if (ec.hardness !== undefined) sub.edge_hardness = ec.hardness;
+        if (ec.softness !== undefined) sub.edge_softness = ec.softness;
+        if (ec.grow !== undefined) sub.edge_grow = ec.grow;
+        if (ec.saturation !== undefined) sub.edge_saturation = ec.saturation;
+        if (ec.contrast !== undefined) sub.edge_contrast = ec.contrast;
+        if (ec.brightness !== undefined) sub.edge_brightness = ec.brightness;
+      }
+      var applied = klSet(eff, sub);
+      info = fxInfo(eff);
+      info.applied = applied;
+      info.engine = "Keylight (1.2) 内置插件";
+      info.note = "Keylight 溢色/颜色校正参数已写入（-noui 下 Keylight 渲染不生效，实际抠像由颜色键完成）";
+    } else {
+      info = { name: KEY_NAME, match_name: "ADBE Color Key", applied: {}, engine: "ADBE Color Key（颜色键）" };
+      info.note = "当前为颜色键抠像：颜色键不含溢色/颜色校正参数，可叠加 V-10 hue_saturation 等处理；如需写入 Keylight 参数请传 keylight=True";
     }
-    if (p.edge_correction) {
-      var ec = p.edge_correction;
-      sub.enable_edge_correction = ec.enable === undefined ? true : ec.enable;
-      if (ec.hardness !== undefined) sub.edge_hardness = ec.hardness;
-      if (ec.softness !== undefined) sub.edge_softness = ec.softness;
-      if (ec.grow !== undefined) sub.edge_grow = ec.grow;
-      if (ec.saturation !== undefined) sub.edge_saturation = ec.saturation;
-      if (ec.contrast !== undefined) sub.edge_contrast = ec.contrast;
-      if (ec.brightness !== undefined) sub.edge_brightness = ec.brightness;
-    }
-    var applied = klSet(eff, sub);
-    var info = fxInfo(eff);
-    info.applied = applied;
     info.fallback = fallbackInfo(layer);
-    info.note = "Keylight 溢色/颜色校正参数已写入；回退颜色键不含溢色抑制，必要时可叠加 V-10 hue_saturation 等";
     return info;
   };
 
   R.OPS["R-04"] = function (p) {
     var comp = R.comp(p.comp);
     var layer = R.layer(comp, p.layer);
-    var eff = getOrAddKeylight(layer);
+    var eff = findKeylight(layer);
+    if (!eff) {
+      return {
+        name: KEY_NAME, match_name: "ADBE Color Key", applied: {}, engine: "ADBE Color Key（颜色键）",
+        note: "颜色键不含内外遮罩参数；遮罩请用图层蒙版（M-01），或传 keylight=True 使用 Keylight 的内外遮罩"
+      };
+    }
     var sub = {};
     if (p.inside_mask !== undefined) sub.inside_mask = typeof p.inside_mask === "number" ? p.inside_mask : maskIndex(layer, R.mask(layer, p.inside_mask));
     if (p.inside_softness !== undefined) sub.inside_softness = p.inside_softness;
@@ -2652,6 +2736,7 @@ var AE = (function () {
     var applied = klSet(eff, sub);
     var info = fxInfo(eff);
     info.applied = applied;
+    info.engine = "Keylight (1.2) 内置插件";
     return info;
   };
 
@@ -2804,6 +2889,8 @@ var AE = (function () {
     else {
       nullLayer = comp.layers.addNull(comp.duration);
       nullLayer.name = p.null_name || "跟踪平面";
+      // 同步重命名空对象底层纯色素材，避免项目面板残留默认名「空 N」
+      try { if (nullLayer.source) nullLayer.source.name = nullLayer.name; } catch (eNull2) { }
     }
     var pk = [], rk = [], sk = [];
     for (var i = 0; i < data.length; i++) {

@@ -66,7 +66,7 @@
 
 ---
 
-## 2. Keylight 1.2 实测：参数生效但 -noui 渲染不生效 → 内置颜色键回退
+## 2. Keylight 1.2 实测：参数生效但 -noui 渲染不生效 → 默认用「颜色键」抠像
 
 这是本工具链最重要的一个"效果正确性"发现：
 
@@ -78,10 +78,9 @@
 
 **对策（已内置到运行时）：**
 
-- R-01 `keylight_setup` 在设置 Keylight 参数之外，默认追加一个内置「颜色键」效果（名称 `内置抠像回退`，`getFallbackKey / setFallbackKey / fallbackInfo` 管理）。参数：`fallback`（默认 `true`）、`tolerance`（默认 40）、`thin_edge`（默认 2）、`feather`（默认 6）。
-- R-02 `keylight_refine` 同步写回退颜色键：容差 `(clip_white - clip_black) * 0.45` clamp 到 `5~90`；`thin_edge = 2 + shrink_grow`；`feather = softness * 8`。
-- R-03 `keylight_despill` 返回 `fallback` 信息与 `note`，提示"Keylight 在 -noui 下渲染未生效，已由内置颜色键完成实际抠像"。
-- R-04 `keylight_masks` 的内外遮罩照常作用于图层（遮罩本身正常渲染）。
+- R-01 `keylight_setup` 默认**直接添加内置「颜色键」**（`ADBE Color Key`，效果名即 AE 中文默认名 `颜色键`，由 `getFallbackKey / setFallbackKey / fallbackInfo` 管理），不再添加在 `-noui` 下不生效的 Keylight，产物里只有一个正常命名的抠像效果。参数：`tolerance`（默认 40）、`thin_edge`（默认 2）、`feather`（默认 6）。需要写入 Keylight 1.2 参数时显式传 `keylight=True`（或 `fallback=False`；`keylight=True` 且 `fallback` 不为 `False` 时同时挂颜色键）。
+- R-02 `keylight_refine`：图层有 Keylight 时写入 Keylight 参数；有颜色键时同步 `clip_black / clip_white → 容差 (clip_white - clip_black) * 0.45`（clamp 到 `5~90`）、`thin_edge = 2 + shrink_grow`、`feather = softness * 8`。
+- R-03 `keylight_despill` / R-04 `keylight_masks`：只在图层已有 Keylight 时写入对应参数；纯颜色键模式下不新建 Keylight，返回 `note` 说明颜色键不含溢色 / 内外遮罩参数（遮罩请用图层蒙版 M-01）。
 - 流程 E 的验收新增硬断言：**原绿幕区域 (t=0.7, 240,40 附近 40×30) 必须显示为背景色（与底图差 < 45/55 且不偏绿）**，防止"检查通过但画面仍是绿色"。
 
 **内置颜色键参数 matchName**：`主色 0001`（RGBA）、`颜色容差 0002`、`薄化边缘 0003`、`羽化边缘 0004`。
@@ -148,7 +147,7 @@
 | `min_area` | 作用于外轮廓（`add`）；孔洞（`subtract`）按 `min_area * 0.2`（下限 4px²）保留 |
 | `mode="luma"` | Otsu 自动阈值（或显式 `threshold`）；`invert=True` 反相；彩色图 `channel` 选通道；`blur` 高斯去噪 |
 | `epsilon` | `approxPolyDP` 简化：shape_alpha 从 0.8→3.0 时点数 60→34，轮廓数不变 |
-| 与 AE 对接 | `AE.mask_from_text(...)` / `AE.mask_from_image(...)` 计算轮廓后分别以 `M-07` / `M-08` 提交，运行时 `R.applyContours` 写成蒙版（`addMask` 逐轮廓，前缀"字形 / 自动追踪"） |
+| 与 AE 对接 | `AE.mask_from_text(...)` / `AE.mask_from_image(...)` 计算轮廓后分别以 `M-07` / `M-08` 提交，运行时 `R.applyContours` 写成蒙版（`addMask` 逐轮廓，默认前缀「文字轮廓 / 追踪轮廓」，可用 `prefix` 覆盖） |
 
 ---
 
@@ -166,9 +165,9 @@
 | T-01 文字 | 点文本 `kind="point"` / 段落文本 `kind="box"`（`box_size=[w,h]`，缺省为合成 60%×30%）；`position` 为图层锚点位置 |
 | T-02 字符样式 | 字号/字体/填充色/描边色/描边宽/字距/行距/倾斜/描边置于填充之上等 |
 | T-06/T-07 文字动画 | `text_animator` 建 Animator（properties 可含 opacity/position/scale/rotation）；`text_selector(units="percent"|"index", shape="square|ramp_up|ramp_down|triangle|round|smooth", ease_high/ease_low)`；T-07 Random Seed 不可写（返回 warnings） |
-| T-08 预设 | 内置预设库（`fade_in / fade_out / typewriter / slide_in / fade_up / scale_in / pop_in / wave / random_fade / blur_in / tracking_in / drop_in`），不再调用 `applyPreset`（崩溃） |
-| E-03/E-04/E-05/E-06 | `wiggle(freq, amp, octaves, seed)`；`random(min,max,seed,round,timeless)`；`time` 驱动 `mode="linear|sine|cosine|loop"`（loop → `loopOut("cycle")`）；`index` 驱动 `index*multiplier+offset` 或自定义 `formula`；表达式写入 `property.expression` 并可 `enabled` 开关 |
-| E-07 表达式控制器 | `add_controller(type="slider", name, value)` 加「滑块控制」到图层，`bind_controller` 把目标属性表达式指向该滑块（流程 G6 实测 Amount=60 生效） |
+| T-08 预设 | 内置预设库（`fade_in / fade_out / typewriter / slide_in / fade_up / scale_in / pop_in / wave / random_fade / blur_in / tracking_in / drop_in`），不再调用 `applyPreset`（崩溃）；动画器缺省用语义化中文名（淡入/打字机/向上淡入…），可用 `name` 覆盖（流程 D 传 `副标题入场`） |
+| E-03/E-04/E-05/E-06 | `wiggle(freq, amp, octaves, seed)`；`random(min,max,seed,round,timeless)`；`time` 驱动 `mode="linear|sine|cosine|loop"`（loop → `loopOut("cycle")`），表达式省略 `×1 / +0` 等恒等项（如 `time`、`20 * Math.sin(time * Math.PI * 2)`）；`index` 驱动 `index` / `index * multiplier` / `index * multiplier + offset` 或自定义 `formula`；表达式写入 `property.expression` 并可 `enabled` 开关 |
+| E-07 表达式控制器 | `add_controller(type="slider", name, value)` 加「滑块控制」到图层，`bind_controller` 把目标属性表达式指向该滑块（仅当 `multiplier≠1` 或 `offset≠0` 时追加运算；流程 G6 实测 Amount=60 生效） |
 | V-01 效果管理 | `add_effect / set_effect / remove_effect / list_effects`；语义参数表覆盖常用内置效果（高斯模糊 `blurriness`、发光、填充、投影、自然饱和度等） |
 | V-09 亮度键 | `luma_key(key_type="darker|lighter|...", threshold, tolerance, ...)` |
 | O-01/O-02/O-03 | 渲染队列：`render_queue_add(resolution, quality, time_span)` → `output_module(file, template)` → `render_queue_render()`；`rq.timeSpanStart/Duration` 直接赋值 |
@@ -183,7 +182,7 @@
 `python smoke_ae.py` → `out/smoke/smoke_report.json`：
 
 ```
-{"ok": true, "covered": 77, "total": 77, "missing": [], "failed": [], "elapsed": 148.6}
+{"ok": true, "covered": 77, "total": 77, "missing": [], "failed": [], "elapsed": 89.2}
 ```
 
 9 组：G1 项目/素材/合成 13 ops、G2 图层 15、G3 关键帧 10、G4 蒙版 10、G5 文字 8、G6 表达式 8、G7 抠像与跟踪 9、G8 特效 13、G9 渲染队列 4；另加 R-05 由 Python 侧记录 1 行。
@@ -192,7 +191,7 @@
 
 `python flows_ae.py` → 各流程 `out/flows/flow_x/report.json` + 汇总 `out/flows/summary.json`（验收断言均为渲染后的像素/媒体探针，不是"接口返回成功"）。
 
-**最近一次全量实跑（总 4 分 22 秒）：A 32.6s / B 33.8s / C 40.2s / D 32.8s / E 78.8s / F 43.4s，全部 `ok=true`、`failed_checks=[]`**（A 6 项断言、B 9 项、C 6 项、D 4 项、E 12 项、F 6 项）：
+**最近一次全量实跑（痕迹清理后，总 4 分 22 秒）：A 35.9s / B 32.9s / C 41.6s / D 37.2s / E 78.6s / F 36.3s，全部 `ok=true`、`failed_checks=[]`**（A 6 项断言、B 9 项、C 6 项、D 4 项、E 12 项、F 6 项）：
 
 | 流程 | 覆盖操作 | 核心断言（机器验证） |
 | --- | --- | --- |
@@ -205,7 +204,7 @@
 
 ### 6.3 纯 Python 单测
 
-`python -m pytest tests -q` → **60 passed**（约 7 秒）：操作目录 77 项完整性（Python API / JSX 运行时双向覆盖）、`ae.py` 声明式 API（mock 桥接，含批量、错误、M-07/M-08 轮廓载荷）、`aecheck`（ffprobe 校验/抽帧/像素指标/序列/联系表/音视频合成）、`aetrack`（5 类跟踪算法与真值对比、times 抽样）、`aemask`（文字轮廓/自动追踪/对齐/多行/参数）、`ae_mcp`（MCP 工具离线校验）。
+`python -m pytest tests -q` → **63 passed**（约 5 秒）：操作目录 77 项完整性（Python API / JSX 运行时双向覆盖、防痕迹回归）、`ae.py` 声明式 API（mock 桥接，含批量、错误、M-07/M-08 轮廓载荷、R-01 颜色键参数透传）、`aecheck`（ffprobe 校验/抽帧/像素指标/序列/联系表/音视频合成）、`aetrack`（5 类跟踪算法与真值对比、times 抽样）、`aemask`（文字轮廓/自动追踪/对齐/多行/参数）、`ae_mcp`（MCP 工具离线校验）。
 
 ---
 
@@ -230,3 +229,5 @@
 17. `track_point` 稀疏 `times` 跳帧跟丢（IndexError / x 偏小）→ 改为逐帧跟踪后 `_sample` 抽样；`stabilize` 返回 `filled` 也接入抽样。
 18. `aecheck.verify_media` 对纯音频文件误报"无视频流" → 无视频且有音频且未要求视频规格时视为合法。
 19. `contact_sheet` 标签中文显示为 `???`（cv2.putText 不支持中文）→ 仅影响联系表标签，不影响数据。
+20. 流程 F 的辅助粒子层（第二层 CC Particle World）不写 Producer Position 时默认 `(0,0)` 从角落发射、Death Size 默认 0.25 → 显式给 `position_x/y`、`birth_size/death_size` 并提高 Birth Rate，否则非黑占比断言不达标。
+21. 产物自动化痕迹（`内置抠像回退`、`预设 fade_up`、`AuxEmitter`、`空 1` 素材名、表达式 `* 1 + 0` 包装）会被懂 AE 的人一眼看出 → 运行时默认语义化 + 流程脚本统一作品命名 + 表达式去恒等包装，见 `docs/artifact_audit.md` §7 清理记录。

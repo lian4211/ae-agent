@@ -192,6 +192,15 @@ def test_mask_from_image_builds_contours(tmp_path, bridge):
     assert res["trace"]["area_ratio"] > 0
 
 
+def test_keylight_setup_passes_color_key_params(tmp_path, bridge):
+    fb = bridge()
+    a = ae.AE(project=str(tmp_path / "kl.aep"))
+    a.keylight_setup("c", "l", screen_color="#14B140", tolerance=42, keylight=True)
+    p = fb.calls[0]["ops"][0]["params"]
+    assert p["screen_color"] == "#14B140" and p["tolerance"] == 42 and p["keylight"] is True
+    assert p["fallback"] is None          # 运行时 runOp 会过滤 null 参数
+
+
 def test_track_point_module_wrapper():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     frames = sorted(os.path.join(root, "assets", "track_frames", f)

@@ -80,22 +80,22 @@ def flow_a():
     a = ae.AE(project=proj, timeout=300)
     a.new_project()
     with a.batch():
-        a.import_footage(_asset("clip.mp4"), name="clip")
-        a.import_footage(_asset("bg_gradient.png"), name="bg")
-        a.import_footage(_asset("tone.wav"), name="tone")
-        a.new_comp("FlowA", 320, 180, 30, 1.5, bg_color="#000000")
-        a.add_to_timeline("FlowA", "bg", time=0)
-        a.add_to_timeline("FlowA", "clip", time=0)
-        a.add_to_timeline("FlowA", "tone", time=0)
-        a.transform_layer("FlowA", "clip", position=[160, 90], scale=[100, 100])
-        a.set_layer_props("FlowA", "clip", {"opacity": 80})
-        a.text_create("FlowA", "AE-Agent 基础成片", name="Title", font="MicrosoftYaHei-Bold",
+        a.import_footage(_asset("clip.mp4"), name="主画面")
+        a.import_footage(_asset("bg_gradient.png"), name="背景底图")
+        a.import_footage(_asset("tone.wav"), name="配乐")
+        a.new_comp("城市掠影", 320, 180, 30, 1.5, bg_color="#000000")
+        a.add_to_timeline("城市掠影", "背景底图", time=0)
+        a.add_to_timeline("城市掠影", "主画面", time=0)
+        a.add_to_timeline("城市掠影", "配乐", time=0)
+        a.transform_layer("城市掠影", "主画面", position=[160, 90], scale=[100, 100])
+        a.set_layer_props("城市掠影", "主画面", {"opacity": 80})
+        a.text_create("城市掠影", "城市掠影", name="主标题", font="MicrosoftYaHei-Bold",
                       font_size=18, fill_color="#FFDD55", position=[160, 34])
-        a.text_style("FlowA", "Title", stroke_color="#000000", stroke_width=2, apply_stroke=True)
-        a.transform_layer("FlowA", "Title", order="top")
+        a.text_style("城市掠影", "主标题", stroke_color="#000000", stroke_width=2, apply_stroke=True)
+        a.transform_layer("城市掠影", "主标题", order="top")
     info = a.info(details=False)
-    snap = a.snap("FlowA", [0.2, 0.8], os.path.join(d, "snaps"), prefix="a")
-    r = a.render("FlowA", os.path.join(d, "flow_a.mp4"), resolution="full", crf=20, preset="veryfast")
+    snap = a.snap("城市掠影", [0.2, 0.8], os.path.join(d, "snaps"), prefix="a")
+    r = a.render("城市掠影", os.path.join(d, "flow_a.mp4"), resolution="full", crf=20, preset="veryfast")
     checks = []
     probe = r.get("probe") or {}
     _chk(checks, "渲染产物可解析(H.264/320x180/30fps)", probe.get("ok") and probe.get("video", {}).get("codec") == "h264",
@@ -134,20 +134,20 @@ def flow_b():
     pos_keys = [{"time": 0.0, "value": [60, 90]}, {"time": 0.5, "value": [160, 50]},
                 {"time": 1.0, "value": [260, 120]}, {"time": 1.5, "value": [160, 90]}]
     with a.batch():
-        a.import_footage(_asset("clip.mp4"), name="clip")
-        a.new_comp("FlowB", 320, 180, 30, 1.5, bg_color="#101820")
-        a.add_to_timeline("FlowB", "clip", time=0, index=1)
-        a.set_layer_props("FlowB", "clip", {"opacity": 45})
-        a.add_solid("FlowB", name="Dot", width=40, height=40, color="#FF5533")
-        a.transform_layer("FlowB", "Dot", position=[60, 90], scale=[70, 70])
-        a.add_keyframes("FlowB", "Dot", "position", pos_keys)
-        a.add_keyframes("FlowB", "Dot", "rotation", [{"time": 0.0, "value": 0}, {"time": 1.5, "value": 180}])
-        a.keyframe_ease("FlowB", "Dot", "position", mode="easy_ease")
-        a.motion_blur("FlowB", "Dot", comp_on=True, layer_on=True, shutter_angle=180, samples=8)
-    curve = a.keyframe_curve("FlowB", "Dot", "position", key_index=2, in_speed=0.0, in_influence=70,
+        a.import_footage(_asset("clip.mp4"), name="主画面")
+        a.new_comp("圆点轨迹", 320, 180, 30, 1.5, bg_color="#101820")
+        a.add_to_timeline("圆点轨迹", "主画面", time=0, index=1)
+        a.set_layer_props("圆点轨迹", "主画面", {"opacity": 45})
+        a.add_solid("圆点轨迹", name="橙色圆点", width=40, height=40, color="#FF5533")
+        a.transform_layer("圆点轨迹", "橙色圆点", position=[60, 90], scale=[70, 70])
+        a.add_keyframes("圆点轨迹", "橙色圆点", "position", pos_keys)
+        a.add_keyframes("圆点轨迹", "橙色圆点", "rotation", [{"time": 0.0, "value": 0}, {"time": 1.5, "value": 180}])
+        a.keyframe_ease("圆点轨迹", "橙色圆点", "position", mode="easy_ease")
+        a.motion_blur("圆点轨迹", "橙色圆点", comp_on=True, layer_on=True, shutter_angle=180, samples=8)
+    curve = a.keyframe_curve("圆点轨迹", "橙色圆点", "position", key_index=2, in_speed=0.0, in_influence=70,
                              out_speed=0.0, out_influence=70, samples=8)
-    snap = a.snap("FlowB", [0.25, 0.5, 0.75, 1.0], os.path.join(d, "snaps"), prefix="b")
-    r = a.render("FlowB", os.path.join(d, "flow_b.mp4"), resolution="full", crf=20, preset="veryfast")
+    snap = a.snap("圆点轨迹", [0.25, 0.5, 0.75, 1.0], os.path.join(d, "snaps"), prefix="b")
+    r = a.render("圆点轨迹", os.path.join(d, "flow_b.mp4"), resolution="full", crf=20, preset="veryfast")
     checks = []
     probe = r.get("probe") or {}
     _chk(checks, "渲染产物可解析(320x180/30fps/1.5s)",
@@ -200,25 +200,25 @@ def flow_c():
         {"time": 2.0, "shape": {"type": "ellipse", "center": [160, 90], "size": [420, 320]}},
     ]
     with a.batch():
-        a.import_footage(_asset("bg_gradient.png"), name="bg")
-        a.import_footage(_asset("clip.mp4"), name="clip")
-        a.new_comp("FlowC", 320, 180, 30, 2.0, bg_color="#000000")
-        a.add_to_timeline("FlowC", "bg", time=0)
-        a.add_to_timeline("FlowC", "clip", time=0)
-        a.mask_create("FlowC", "clip", shape="ellipse", name="Iris", center=[160, 90], size=[24, 24],
+        a.import_footage(_asset("bg_gradient.png"), name="背景底图")
+        a.import_footage(_asset("clip.mp4"), name="主画面")
+        a.new_comp("光圈转场", 320, 180, 30, 2.0, bg_color="#000000")
+        a.add_to_timeline("光圈转场", "背景底图", time=0)
+        a.add_to_timeline("光圈转场", "主画面", time=0)
+        a.mask_create("光圈转场", "主画面", shape="ellipse", name="光圈", center=[160, 90], size=[24, 24],
                       feather=4, mode="add")
-        a.mask_animate("FlowC", "clip", "Iris", keys=iris_keys, mode="easy_ease")
-        a.mask_props("FlowC", "clip", "Iris", feather=5, opacity=100, expansion=0)
+        a.mask_animate("光圈转场", "主画面", "光圈", keys=iris_keys, mode="easy_ease")
+        a.mask_props("光圈转场", "主画面", "光圈", feather=5, opacity=100, expansion=0)
         # 轨道遮罩：文字作 alpha 遮罩裁剪素材层
-        a.new_comp("FlowC_Matte", 320, 180, 30, 1.5, bg_color="#000000")
-        a.add_to_timeline("FlowC_Matte", "clip", time=0)
-        a.text_create("FlowC_Matte", "AE", name="MatteText", font="MicrosoftYaHei-Bold", font_size=96,
+        a.new_comp("文字遮罩", 320, 180, 30, 1.5, bg_color="#000000")
+        a.add_to_timeline("文字遮罩", "主画面", time=0)
+        a.text_create("文字遮罩", "AE", name="遮罩文字", font="MicrosoftYaHei-Bold", font_size=96,
                       fill_color="#FFFFFF", position=[160, 120])
-        a.track_matte("FlowC_Matte", "clip", matte="MatteText", type="alpha")
+        a.track_matte("文字遮罩", "主画面", matte="遮罩文字", type="alpha")
     info = a.info(details=False)
-    snap1 = a.snap("FlowC", [0.05, 0.6, 1.4], os.path.join(d, "snaps"), prefix="c")
-    snap2 = a.snap("FlowC_Matte", [0.5], os.path.join(d, "snaps_matte"), prefix="m")
-    r = a.render("FlowC", os.path.join(d, "flow_c.mp4"), resolution="full", crf=20, preset="veryfast")
+    snap1 = a.snap("光圈转场", [0.05, 0.6, 1.4], os.path.join(d, "snaps"), prefix="c")
+    snap2 = a.snap("文字遮罩", [0.5], os.path.join(d, "snaps_matte"), prefix="m")
+    r = a.render("光圈转场", os.path.join(d, "flow_c.mp4"), resolution="full", crf=20, preset="veryfast")
     checks = []
     probe = r.get("probe") or {}
     _chk(checks, "渲染产物可解析(320x180/2s)", probe.get("ok") and abs((probe.get("duration") or 0) - 2.0) < 0.1,
@@ -266,24 +266,24 @@ def flow_d():
     a = ae.AE(project=proj, timeout=300)
     a.new_project()
     with a.batch():
-        a.new_comp("FlowD", 320, 180, 30, 2.5, bg_color="#0B1020")
-        a.text_create("FlowD", "AE-AGENT", name="Main", font="MicrosoftYaHei-Bold", font_size=32,
+        a.new_comp("标题演绎", 320, 180, 30, 2.5, bg_color="#0B1020")
+        a.text_create("标题演绎", "MOTION", name="主标题", font="MicrosoftYaHei-Bold", font_size=32,
                       fill_color="#FFD24A", position=[160, 78])
-        a.text_paragraph("FlowD", "Main", justification="center", leading=38)
-        a.text_animator("FlowD", "Main", name="Reveal", properties={"opacity": 0, "position": [0, 36, 0]})
-        a.text_selector("FlowD", "Main", animator="Reveal", units="percent", start=0, end=0,
+        a.text_paragraph("标题演绎", "主标题", justification="center", leading=38)
+        a.text_animator("标题演绎", "主标题", name="逐字显现", properties={"opacity": 0, "position": [0, 36, 0]})
+        a.text_selector("标题演绎", "主标题", animator="逐字显现", units="percent", start=0, end=0,
                         advanced={"shape": "ramp_up", "based_on": "characters", "ease_high": 75, "ease_low": 75},
                         keys={"end": [{"time": 0.3, "value": 0}, {"time": 1.3, "value": 100}]}, mode="easy_ease")
-        a.text_create("FlowD", "Motion Graphics", name="Sub", font="MicrosoftYaHei", font_size=16,
+        a.text_create("标题演绎", "动态图形设计", name="副标题", font="MicrosoftYaHei", font_size=16,
                       fill_color="#7FD4FF", position=[160, 112])
-        a.text_preset("FlowD", "Sub", preset="fade_up", duration=0.9, start=1.1)
-        a.add_keyframes("FlowD", "Sub", "position", [{"time": 0.0, "value": [160, 152]},
-                                                    {"time": 0.6, "value": [160, 112]}])
-        a.keyframe_ease("FlowD", "Sub", "position", mode="easy_ease")
+        a.text_preset("标题演绎", "副标题", preset="fade_up", duration=0.9, start=1.1, name="副标题入场")
+        a.add_keyframes("标题演绎", "副标题", "position", [{"time": 0.0, "value": [160, 152]},
+                                                          {"time": 0.6, "value": [160, 112]}])
+        a.keyframe_ease("标题演绎", "副标题", "position", mode="easy_ease")
     info = a.info(details=False)
     times = [0.1, 0.6, 1.1, 1.6, 2.2]
-    snap = a.snap("FlowD", times, os.path.join(d, "snaps"), prefix="d")
-    r = a.render("FlowD", os.path.join(d, "flow_d.mp4"), resolution="full", crf=20, preset="veryfast")
+    snap = a.snap("标题演绎", times, os.path.join(d, "snaps"), prefix="d")
+    r = a.render("标题演绎", os.path.join(d, "flow_d.mp4"), resolution="full", crf=20, preset="veryfast")
     checks = []
     probe = r.get("probe") or {}
     _chk(checks, "渲染产物可解析(320x180/2.5s)", probe.get("ok") and abs((probe.get("duration") or 0) - 2.5) < 0.1,
@@ -335,43 +335,43 @@ def flow_e():
     planar_sum = aetrack.summarize(planar_data)
 
     with a.batch():
-        a.import_footage(_asset("greenscreen.mp4"), name="gs")
-        a.import_footage(_asset("bg_gradient.png"), name="bg")
-        a.import_footage(_asset("track.mp4"), name="trk")
-        a.import_footage(_asset("planar.mp4"), name="pl")
+        a.import_footage(_asset("greenscreen.mp4"), name="绿幕人物")
+        a.import_footage(_asset("bg_gradient.png"), name="背景底图")
+        a.import_footage(_asset("track.mp4"), name="跟踪底图")
+        a.import_footage(_asset("planar.mp4"), name="平面底图")
         # 抠像合成
-        a.new_comp("Key", 320, 180, 30, 1.5, bg_color="#000000")
-        a.add_to_timeline("Key", "bg", time=0, index=1)
-        a.add_to_timeline("Key", "gs", time=0, index=1)
-        a.keylight_setup("Key", "gs", screen_color="#14B140", view=1, unpremultiply=0)
-        a.keylight_refine("Key", "gs", screen_gain=110, screen_balance=50, clip_black=4,
+        a.new_comp("绿幕合成", 320, 180, 30, 1.5, bg_color="#000000")
+        a.add_to_timeline("绿幕合成", "背景底图", time=0, index=1)
+        a.add_to_timeline("绿幕合成", "绿幕人物", time=0, index=1)
+        a.keylight_setup("绿幕合成", "绿幕人物", screen_color="#14B140", view=1, unpremultiply=0)
+        a.keylight_refine("绿幕合成", "绿幕人物", screen_gain=110, screen_balance=50, clip_black=4,
                           clip_white=98, shrink_grow=0.0, softness=0.5, pre_blur=0)
-        a.keylight_despill("Key", "gs", suppress=1, suppression_balance=50, suppression_amount=80,
+        a.keylight_despill("绿幕合成", "绿幕人物", suppress=1, suppression_balance=50, suppression_amount=80,
                            colour_correction={"enable": True, "saturation": 105})
-        a.mask_create("Key", "gs", shape="ellipse", name="Inner", center=[160, 96], size=[380, 240], feather=20)
-        a.keylight_masks("Key", "gs", inside_mask="Inner", inside_softness=10)
-        a.deep_glow("Key", "gs", radius=18, exposure=0.6, threshold=0.6)
-        a.quick_effect("Key", "bg", effect="gaussian_blur", params={"blurriness": 3})
+        a.mask_create("绿幕合成", "绿幕人物", shape="ellipse", name="主体范围", center=[160, 96], size=[380, 240], feather=20)
+        a.keylight_masks("绿幕合成", "绿幕人物", inside_mask="主体范围", inside_softness=10)
+        a.deep_glow("绿幕合成", "绿幕人物", radius=18, exposure=0.6, threshold=0.6)
+        a.quick_effect("绿幕合成", "背景底图", effect="gaussian_blur", params={"blurriness": 3})
         # 点跟踪合成
-        a.new_comp("Track", 320, 180, 30, 1.0, bg_color="#000000")
-        a.add_to_timeline("Track", "trk", time=0)
-        a.text_create("Track", "●", name="Marker", font="MicrosoftYaHei", font_size=20,
+        a.new_comp("点跟踪", 320, 180, 30, 1.0, bg_color="#000000")
+        a.add_to_timeline("点跟踪", "跟踪底图", time=0)
+        a.text_create("点跟踪", "●", name="跟踪标记", font="MicrosoftYaHei", font_size=20,
                       fill_color="#FFFF00", position=[t0["x"], t0["y"]])
-        a.apply_tracking("Track", "Marker", track_data, dims=("position",), mode="linear")
+        a.apply_tracking("点跟踪", "跟踪标记", track_data, dims=("position",), mode="linear")
         # 平面跟踪合成
-        a.new_comp("Planar", 320, 180, 30, 0.65, bg_color="#000000")
-        a.add_to_timeline("Planar", "pl", time=0)
-        a.text_create("Planar", "ATTACH", name="Badge", font="MicrosoftYaHei-Bold", font_size=14,
+        a.new_comp("平面跟踪", 320, 180, 30, 0.65, bg_color="#000000")
+        a.add_to_timeline("平面跟踪", "平面底图", time=0)
+        a.text_create("平面跟踪", "ATTACH", name="附着标签", font="MicrosoftYaHei-Bold", font_size=14,
                       fill_color="#FF3333", position=[0, 0])
-        a.apply_camera_track("Planar", planar_data, create_camera=True, attach_layer="Badge",
+        a.apply_camera_track("平面跟踪", planar_data, create_camera=True, attach_layer="附着标签",
                              camera_distance=-1200)
     info = a.info(details=False)
-    curve = a.keyframe_curve("Track", "Marker", "position", key_index=1, samples=10)
-    snap_key = a.snap("Key", [0.05, 0.7], os.path.join(d, "snaps"), prefix="k")
-    snap_track = a.snap("Track", [0.5], os.path.join(d, "snaps_track"), prefix="t")
-    snap_planar = a.snap("Planar", [0.4], os.path.join(d, "snaps_planar"), prefix="p")
-    r = a.render("Key", os.path.join(d, "flow_e_key.mp4"), resolution="full", crf=20, preset="veryfast")
-    r2 = a.render("Track", os.path.join(d, "flow_e_track.mp4"), resolution="full", crf=20, preset="veryfast")
+    curve = a.keyframe_curve("点跟踪", "跟踪标记", "position", key_index=1, samples=10)
+    snap_key = a.snap("绿幕合成", [0.05, 0.7], os.path.join(d, "snaps"), prefix="k")
+    snap_track = a.snap("点跟踪", [0.5], os.path.join(d, "snaps_track"), prefix="t")
+    snap_planar = a.snap("平面跟踪", [0.4], os.path.join(d, "snaps_planar"), prefix="p")
+    r = a.render("绿幕合成", os.path.join(d, "flow_e_key.mp4"), resolution="full", crf=20, preset="veryfast")
+    r2 = a.render("点跟踪", os.path.join(d, "flow_e_track.mp4"), resolution="full", crf=20, preset="veryfast")
     checks = []
     probe = r.get("probe") or {}
     _chk(checks, "抠像成片可解析(320x180/1.5s)", probe.get("ok") and abs((probe.get("duration") or 0) - 1.5) < 0.1,
@@ -434,17 +434,17 @@ def flow_e():
     planar_detail = {}
     planar_layers = []
     for c in (pinfo.get("comps") or []):
-        if c.get("name") == "Planar":
+        if c.get("name") == "平面跟踪":
             planar_layers = c.get("layers") or []
     names = {l["name"]: l for l in planar_layers}
     planar_detail = {"layers": [{"name": l["name"], "parent": l.get("parent")} for l in planar_layers],
                      "summary": planar_sum}
-    badge = names.get("Badge")
+    badge = names.get("附着标签")
     _chk(checks, "R-10 生成空对象/摄像机并把对象附着到平面",
          badge is not None and badge.get("parent") is not None and "跟踪摄像机" in names and "跟踪平面" in names,
          planar_detail)
     _chk(checks, "R-10 平面跟踪数据完整(20 帧全部成功)", planar_sum.get("n") == 20 and planar_sum.get("failed", 1) == 0, planar_sum)
-    pcurve = a.keyframe_curve("Planar", "跟踪平面", "position", key_index=1, samples=10)
+    pcurve = a.keyframe_curve("平面跟踪", "跟踪平面", "position", key_index=1, samples=10)
     pcv = pcurve.get("curve") or []
     perr = [abs(x - (160.0 + 60.0 * t)) for t, x in pcv]
     pmax = round(max(perr), 2) if perr else None
@@ -478,33 +478,35 @@ def flow_f():
     a = ae.AE(project=proj, timeout=300)
     a.new_project()
     with a.batch():
-        a.import_footage(_asset("shape_alpha.png"), name="tex")
-        a.new_comp("Particles", 320, 180, 30, 2.0, bg_color="#000000")
-        a.add_to_timeline("Particles", "tex", time=0, index=1)
-        a.add_solid("Particles", name="Emit", width=320, height=180, color="#000000")
-        a.particle_emitter("Particles", "Emit", effect="CC Particle World",
-                           params={"birth_rate": 0.9, "longevity": 1.4, "position_x": 0.5, "position_y": 0.45,
+        a.import_footage(_asset("shape_alpha.png"), name="粒子贴图")
+        a.new_comp("粒子星尘", 320, 180, 30, 2.0, bg_color="#000000")
+        a.add_to_timeline("粒子星尘", "粒子贴图", time=0, index=1)
+        a.add_solid("粒子星尘", name="主粒子发射", width=320, height=180, color="#000000")
+        a.particle_emitter("粒子星尘", "主粒子发射", effect="CC Particle World",
+                           params={"birth_rate": 3.0, "longevity": 1.4, "position_x": 0.5, "position_y": 0.45,
                                    "position_z": 0.0, "radius_x": 0.08, "radius_y": 0.08, "radius_z": 0.0,
                                    "velocity": 0.8, "gravity": 0.12})
-        a.particle_appearance("Particles", "Emit",
+        a.particle_appearance("粒子星尘", "主粒子发射",
                               params={"birth_size": 0.22, "death_size": 0.06, "max_opacity": 100,
                                       "birth_color": [1.0, 0.75, 0.25, 1.0], "death_color": [0.15, 0.35, 1.0, 1.0]})
-        a.particle_texture("Particles", "Emit", texture_layer="tex", time_mode="birth", scatter=25)
-        a.particle_physics("Particles", "Emit", params={"gravity": 0.18, "resistance": 0.4},
-                           aux={"name": "AuxEmitter", "birth_rate": 0.35, "longevity": 1.0,
-                                "birth_size": 0.08, "birth_color": [0.35, 0.6, 1.0, 1.0], "velocity": 0.5})
-        a.layer_switches("Particles", "tex", {"enabled": False})
+        a.particle_texture("粒子星尘", "主粒子发射", texture_layer="粒子贴图", time_mode="birth", scatter=25)
+        a.particle_physics("粒子星尘", "主粒子发射", params={"gravity": 0.18, "resistance": 0.4},
+                           aux={"name": "辅助粒子层", "birth_rate": 1.8, "longevity": 1.0,
+                                "position_x": 0.5, "position_y": 0.55, "position_z": 0.0,
+                                "birth_size": 0.12, "death_size": 0.05, "gravity": 0.18,
+                                "birth_color": [0.35, 0.6, 1.0, 1.0], "velocity": 0.5})
+        a.layer_switches("粒子星尘", "粒子贴图", {"enabled": False})
         # K-01 关键参数动画：Velocity 由慢到快再回落（Birth Rate 在 CC Particle World 中不可打关键帧）
-        a.add_keyframes("Particles", "Emit", "effects/CC Particle World/0016",
+        a.add_keyframes("粒子星尘", "主粒子发射", "effects/CC Particle World/0016",
                         [{"time": 0.0, "value": 0.4}, {"time": 0.6, "value": 1.3}, {"time": 1.2, "value": 0.9},
                          {"time": 2.0, "value": 0.6}])
-        a.add_keyframes("Particles", "Emit", "effects/CC Particle World/0018",
+        a.add_keyframes("粒子星尘", "主粒子发射", "effects/CC Particle World/0018",
                         [{"time": 0.0, "value": 0.05}, {"time": 1.0, "value": 0.3}, {"time": 2.0, "value": 0.12}])
     info = a.info(details=False)
-    fcurve = a.keyframe_curve("Particles", "Emit", "effects/CC Particle World/0016", key_index=2, samples=6)
+    fcurve = a.keyframe_curve("粒子星尘", "主粒子发射", "effects/CC Particle World/0016", key_index=2, samples=6)
     times = [0.1, 0.5, 0.9, 1.4, 1.9]
-    snap = a.snap("Particles", times, os.path.join(d, "snaps"), prefix="f")
-    r = a.render("Particles", os.path.join(d, "flow_f.mp4"), resolution="full", crf=20, preset="veryfast")
+    snap = a.snap("粒子星尘", times, os.path.join(d, "snaps"), prefix="f")
+    r = a.render("粒子星尘", os.path.join(d, "flow_f.mp4"), resolution="full", crf=20, preset="veryfast")
     checks = []
     probe = r.get("probe") or {}
     _chk(checks, "渲染产物可解析(320x180/2s)", probe.get("ok") and abs((probe.get("duration") or 0) - 2.0) < 0.1,
