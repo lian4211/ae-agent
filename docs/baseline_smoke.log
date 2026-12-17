@@ -1,0 +1,10 @@
+[smoke] G1 项目/素材/合成      13 ops, failed=0
+[smoke] G2 图层            15 ops, failed=0
+[smoke] G3 关键帧           10 ops, failed=0
+[smoke] G4 蒙版            10 ops, failed=0
+[smoke] G5 文字            8 ops, failed=0
+[smoke] G6 表达式           8 ops, failed=0
+[smoke] G7 抠像与跟踪         9 ops, failed=0
+[smoke] G8 特效            13 ops, failed=0
+[smoke] G9 渲染队列          4 ops, failed=0
+{"ok": true, "covered": 77, "total": 77, "missing": [], "failed": [], "elapsed": 148.6}

@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 运行产物（AE 工程 / 渲染视频 / 抽帧 / 联系表 / 报告）
+out/
+probe/
+
+# 临时与压缩包
+*.zip
+*.tmp
+Thumbs.db
+Desktop.ini

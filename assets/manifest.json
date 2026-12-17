@@ -1,0 +1,32 @@
+{
+  "seq": [
+    "C:\\Users\\a1370\\WorkBuddy AI\\2026-12-16-11-38-56\\ae-agent\\assets\\seq\\seq_0001.png",
+    "C:\\Users\\a1370\\WorkBuddy AI\\2026-12-16-11-38-56\\ae-agent\\assets\\seq\\seq_0002.png",
+    "C:\\Users\\a1370\\WorkBuddy AI\\2026-12-16-11-38-56\\ae-agent\\assets\\seq\\seq_0003.png",
+    "C:\\Users\\a1370\\WorkBuddy AI\\2026-12-16-11-38-56\\ae-agent\\assets\\seq\\seq_0004.png",
+    "C:\\Users\\a1370\\WorkBuddy AI\\2026-12-16-11-38-56\\ae-agent\\assets\\seq\\seq_0005.png",
+    "C:\\Users\\a1370\\WorkBuddy AI\\2026-12-16-11-38-56\\ae-agent\\assets\\seq\\seq_0006.png"
+  ],
+  "tone": "C:\\Users\\a1370\\WorkBuddy AI\\2026-12-16-11-38-56\\ae-agent\\assets\\tone.wav",
+  "clip": "C:\\Users\\a1370\\WorkBuddy AI\\2026-12-16-11-38-56\\ae-agent\\assets\\clip.mp4",
+  "greenscreen": "C:\\Users\\a1370\\WorkBuddy AI\\2026-12-16-11-38-56\\ae-agent\\assets\\greenscreen.mp4",
+  "track": [
+    "C:\\Users\\a1370\\WorkBuddy AI\\2026-12-16-11-38-56\\ae-agent\\assets\\track_frames",
+    "C:\\Users\\a1370\\WorkBuddy AI\\2026-12-16-11-38-56\\ae-agent\\assets\\track.mp4"
+  ],
+  "shake": [
+    "C:\\Users\\a1370\\WorkBuddy AI\\2026-12-16-11-38-56\\ae-agent\\assets\\shake_frames",
+    "C:\\Users\\a1370\\WorkBuddy AI\\2026-12-16-11-38-56\\ae-agent\\assets\\shake.mp4"
+  ],
+  "face": [
+    "C:\\Users\\a1370\\WorkBuddy AI\\2026-12-16-11-38-56\\ae-agent\\assets\\face_frames",
+    "C:\\Users\\a1370\\WorkBuddy AI\\2026-12-16-11-38-56\\ae-agent\\assets\\face.mp4"
+  ],
+  "planar": [
+    "C:\\Users\\a1370\\WorkBuddy AI\\2026-12-16-11-38-56\\ae-agent\\assets\\planar_frames",
+    "C:\\Users\\a1370\\WorkBuddy AI\\2026-12-16-11-38-56\\ae-agent\\assets\\planar.mp4"
+  ],
+  "shape_alpha": "C:\\Users\\a1370\\WorkBuddy AI\\2026-12-16-11-38-56\\ae-agent\\assets\\shape_alpha.png",
+  "blob": "C:\\Users\\a1370\\WorkBuddy AI\\2026-12-16-11-38-56\\ae-agent\\assets\\blob.png",
+  "bg": "C:\\Users\\a1370\\WorkBuddy AI\\2026-12-16-11-38-56\\ae-agent\\assets\\bg_gradient.png"
+}
