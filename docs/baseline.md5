@@ -1,4 +1,4 @@
-b1aa5752be28d262f8d166fe520d5930  README.md
+6e274ef54f184cc2d0f3ce0976056913  README.md
 ec2b3bd2a57531e01edf073844b36daf  ae.py
 03ddce978e2ee002045d49a4e6b8e6cf  ae_mcp.py
 09e3aa2880f7190a2e679e9706babc4b  ae_runtime.jsx
@@ -13,6 +13,7 @@ a9c1da2f49b19e3ed271b44bf89612b8  assets/manifest.json
 bb90ed35bff0727077653bf3668febed  assets/track_truth.json
 95ce35fb6afcefd84cf0b80cfc6b2e81  assets_ae.py
 ed0b8c6cd3dac98d4b1b84d1c1986746  docs/ae_notes.md
+7a08cae61126859a28b551c2ac353dd6  docs/github_compare.md
 e8d74fac148ec39adc367d7c789b8ebf  docs/op_catalog.md
 fb0f8f3e35fcfaef9a5fdc45673d652f  flows_ae.py
 3f6ac5917237eeaaf0df43bafdfb0faa  scripts/check_md5.py

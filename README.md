@@ -44,6 +44,7 @@ aebridge.py ── 写 task.jsx（ae_runtime.jsx + AE.main(task)）──▶ Aft
 | `ae_mcp.py` | MCP 服务（stdio）：`ae_ops / ae_run_ops / ae_info / ae_render / ae_verify / ae_track / ae_text_outlines / ae_auto_trace / ae_flow / ae_smoke` |
 | `docs/op_catalog.md` | 操作目录 77 项 ↔ Python API 对照表（编号 / 操作 / 方法签名 / 运行时 / 说明） |
 | `docs/ae_notes.md` | 实验台账：批处理模型、崩溃边界、模板表、Keylight 不生效与颜色键回退、参数速查、跟踪/轮廓实测误差、踩坑清单 |
+| `docs/github_compare.md` | 与 GitHub 现有 AE 自动化项目（after-effects-mcp 系 / nexrender / aerender 等）的能力与原理对比、可借鉴点 |
 | `tests/` | 纯 Python 单测 60 项（操作目录完整性、API 离线行为、aecheck、aetrack、aemask、MCP），约 7 秒，不启动 AE |
 | `scripts/check_md5.py` + `docs/baseline.md5` | 基线源码 MD5 清单与核对脚本 |
 
