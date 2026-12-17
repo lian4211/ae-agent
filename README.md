@@ -45,6 +45,7 @@ aebridge.py ── 写 task.jsx（ae_runtime.jsx + AE.main(task)）──▶ Aft
 | `docs/op_catalog.md` | 操作目录 77 项 ↔ Python API 对照表（编号 / 操作 / 方法签名 / 运行时 / 说明） |
 | `docs/ae_notes.md` | 实验台账：批处理模型、崩溃边界、模板表、Keylight 不生效与颜色键回退、参数速查、跟踪/轮廓实测误差、踩坑清单 |
 | `docs/github_compare.md` | 与 GitHub 现有 AE 自动化项目（after-effects-mcp 系 / nexrender / aerender 等）的能力与原理对比、可借鉴点 |
+| `docs/artifact_audit.md` | 产物成分与自动化痕迹审计：重新打开 7 个 `.aep` 核对可编辑成分，列出 `内置抠像回退`、`AuxEmitter`、`预设 fade_up` 等痕迹与消除建议 |
 | `tests/` | 纯 Python 单测 60 项（操作目录完整性、API 离线行为、aecheck、aetrack、aemask、MCP），约 7 秒，不启动 AE |
 | `scripts/check_md5.py` + `docs/baseline.md5` | 基线源码 MD5 清单与核对脚本 |
 
