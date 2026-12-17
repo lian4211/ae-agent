@@ -339,8 +339,24 @@ def make_all(out_dir=None):
     res["shape_alpha"] = make_shape_alpha(out_dir)
     res["blob"] = make_blob(out_dir)
     res["bg"] = make_bg_gradient(out_dir)
+
+    def _rel(v):
+        """manifest 记录相对 assets 目录的路径（可移植，不含本机绝对路径）"""
+        if isinstance(v, str):
+            try:
+                rel = os.path.relpath(v, out_dir)
+                if not rel.startswith(".."):
+                    return rel.replace("\\", "/")
+            except ValueError:
+                pass
+            return v
+        if isinstance(v, list):
+            return [_rel(x) for x in v]
+        return v
+
+    rel_res = {k: _rel(v) for k, v in res.items()}
     with open(os.path.join(out_dir, "manifest.json"), "w", encoding="utf-8") as f:
-        json.dump(res, f, ensure_ascii=False, indent=2)
+        json.dump(rel_res, f, ensure_ascii=False, indent=2)
     return res
 
 

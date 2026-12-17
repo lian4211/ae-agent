@@ -7,7 +7,7 @@
 - **真实执行**：所有操作在真实 AE 中执行（`AfterFX.exe -noui -r task.jsx`），不是模拟或文档生成。
 - **可观测**：每条操作返回结构化结果 `{op, ok, data|error, line, ms}`；任务级 `result.json` 记录版本/工程/耗时。
 - **可回退**：每条操作在 `undoGroup` 内执行，失败不损坏工程；不默认删除未指定素材/图层，破坏性操作需显式参数。
-- **可验证**：每条典型流程都有渲染后像素/媒体探针断言；全量冒烟 77/77 通过；纯 Python 单测 60 项。
+- **可验证**：每条典型流程都有渲染后像素/媒体探针断言；全量冒烟 77/77 通过；纯 Python 单测 63 项。
 
 ## 架构
 
@@ -172,4 +172,8 @@ python ae_mcp.py        # stdio 传输，可在 MCP 客户端中注册
 - **未安装插件**（Deep Glow / VC Color Vibrance / Trapcode Particular）→ V-05/V-06/V-08 用内置等价实现并在返回值中注明 `engine` / `note`；检测到插件时优先用插件。
 - **AE 原生跟踪面板不可无界面化** → R-05/R-07/R-08/R-09/R-10 的数据由 `aetrack.py` 计算后经 R-06~R-10 写入 AE 关键帧/蒙版/摄像机；M-07/M-08 由 `aemask.py` 计算轮廓后经 `R.applyContours` 写成蒙版。
 - **ES3 限制**：无 `JSON/forEach/trim/Array.indexOf`；数字参数路径按 matchName 后缀匹配；`canVaryOverTime=false` 的属性不能打关键帧（CC Particle World 的 Birth Rate）。
-- 完整实测误差、参数表与 19 条踩坑清单见 [`docs/ae_notes.md`](docs/ae_notes.md)。
+- 完整实测误差、参数表与 21 条踩坑清单见 [`docs/ae_notes.md`](docs/ae_notes.md)。
+
+## 开源协议
+
+本项目以 [MIT License](LICENSE) 开源。仓库地址：<https://github.com/lian4211/ae-agent>。

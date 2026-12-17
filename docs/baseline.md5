@@ -1,4 +1,4 @@
-d86603ac58f48e366824200e9583186e  README.md
+75bfcbd7f7c7e29760911c2e17fce83b  README.md
 77f2012a94e1de12cb477c2fb608bfd0  ae.py
 03ddce978e2ee002045d49a4e6b8e6cf  ae_mcp.py
 f865f67c8fd1af70c86cb6461dd48e6b  ae_runtime.jsx
@@ -7,14 +7,14 @@ f865f67c8fd1af70c86cb6461dd48e6b  ae_runtime.jsx
 3ebb4f2394793e7cd85fbeb99603dcdd  aemask.py
 f1677b4a8a448f6d6f04864be857e337  aetrack.py
 080dec89755d0a8c79fad858aef53eb5  assets/face_truth.json
-a9c1da2f49b19e3ed271b44bf89612b8  assets/manifest.json
+5b2b941bcd0ed8935d8b1289eacd4367  assets/manifest.json
 5201ee85052a82af51bb56f0f38db3d0  assets/planar_truth.json
 3b8afb84752b5ea7a80fe3ada9f715c4  assets/shake_truth.json
 bb90ed35bff0727077653bf3668febed  assets/track_truth.json
-95ce35fb6afcefd84cf0b80cfc6b2e81  assets_ae.py
+2abaf3ce877f8ca0f49da6470d33e5f8  assets_ae.py
 3bda784df8b972e6bc95638b36e85a15  docs/ae_notes.md
 45575e05cb30a1fbdd9d287aa0901353  docs/artifact_audit.md
-4933c4a9e47a72ae09fc84093ce9830d  docs/github_compare.md
+e7da83b59e394a5253fa3eb8574c559c  docs/github_compare.md
 76d9f6d1bb67a5d3771f2b3e8f3213f4  docs/op_catalog.md
 13e9d95ab61b46561e2fb349d17e420f  flows_ae.py
 6c8820164f460bcea41cfac0b927a2b4  scripts/audit_projects.py
